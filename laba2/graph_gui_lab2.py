@@ -121,10 +121,18 @@ class GraphGUILab2(QMainWindow):
         self.matrix_table.setItemDelegate(DoubleValidatorDelegate())
         matrix_layout.addWidget(self.matrix_table)
         
-        # Кнопка применения матрицы
+        # Кнопки управления матрицей
+        button_layout = QHBoxLayout()
+        
         apply_matrix_btn = QPushButton("Применить матрицу")
         apply_matrix_btn.clicked.connect(self.apply_matrix)
-        matrix_layout.addWidget(apply_matrix_btn)
+        button_layout.addWidget(apply_matrix_btn)
+        
+        random_matrix_btn = QPushButton("Случайное заполнение")
+        random_matrix_btn.clicked.connect(self.fill_random_matrix)
+        button_layout.addWidget(random_matrix_btn)
+        
+        matrix_layout.addLayout(button_layout)
         
         layout.addWidget(matrix_group)
         
@@ -308,6 +316,24 @@ class GraphGUILab2(QMainWindow):
             QMessageBox.warning(self, "Ошибка", f"Неверный формат числа в матрице: {e}")
         except Exception as e:
             QMessageBox.warning(self, "Ошибка", f"Ошибка при применении матрицы: {e}")
+            
+    def fill_random_matrix(self):
+        """Заполняет матрицу случайными значениями"""
+        if self.graph_logic.vertex_count == 0:
+            QMessageBox.warning(self, "Ошибка", "Сначала установите количество вершин!")
+            return
+            
+        # Заполняем матрицу случайными значениями
+        self.graph_logic.fill_random_matrix()
+        
+        # Обновляем таблицу
+        self.update_matrix_table()
+        
+        # Обновляем визуализацию
+        self.graph_canvas.update()
+        self.update_info()
+        
+        QMessageBox.information(self, "Успех", "Матрица заполнена случайными значениями!")
             
     def update_vertex_spinners(self):
         """Обновляет спиннеры выбора вершин"""

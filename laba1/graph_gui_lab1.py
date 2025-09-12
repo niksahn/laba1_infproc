@@ -97,10 +97,26 @@ class GraphGUILab1(QMainWindow):
         self.matrix_table.setItemDelegate(DoubleValidatorDelegate())
         matrix_layout.addWidget(self.matrix_table)
         
-        # Кнопка применения матрицы
+        # Кнопки управления матрицей
+        button_layout = QHBoxLayout()
+        
         apply_matrix_btn = QPushButton("Применить матрицу")
         apply_matrix_btn.clicked.connect(self.apply_matrix)
-        matrix_layout.addWidget(apply_matrix_btn)
+        button_layout.addWidget(apply_matrix_btn)
+        
+        random_matrix_btn = QPushButton("Случайное заполнение")
+        random_matrix_btn.clicked.connect(self.fill_random_matrix)
+        button_layout.addWidget(random_matrix_btn)
+
+        file_matrix_btn = QPushButton("Заполнение из файла")
+        file_matrix_btn.clicked.connect(self.fill_file_matrix)
+        button_layout.addWidget(file_matrix_btn)
+
+        fileTo_matrix_btn = QPushButton("Запись матрицы в файл")
+        fileTo_matrix_btn.clicked.connect(self.fill_fileTo_matrix)
+        button_layout.addWidget(fileTo_matrix_btn)
+
+        matrix_layout.addLayout(button_layout)
         
         layout.addWidget(matrix_group)
         
@@ -231,6 +247,39 @@ class GraphGUILab1(QMainWindow):
         except Exception as e:
             QMessageBox.warning(self, "Ошибка", f"Ошибка при применении матрицы: {e}")
             
+    def fill_random_matrix(self):
+        """Заполняет матрицу случайными значениями"""
+        if self.graph_logic.vertex_count == 0:
+            QMessageBox.warning(self, "Ошибка", "Сначала установите количество вершин!")
+            return
+            
+        # Заполняем матрицу случайными значениями
+        self.graph_logic.fill_random_matrix()
+        
+        # Обновляем таблицу
+        self.update_matrix_table()
+        
+        # Обновляем визуализацию
+        self.graph_canvas.update()
+        self.update_info()
+        
+        QMessageBox.information(self, "Успех", "Матрица заполнена случайными значениями!")
+
+    def fill_file_matrix(self):
+        self.graph_logic.matrixFromFile()
+
+        # Обновляем таблицу
+        self.update_matrix_table()
+
+        # Обновляем визуализацию
+        self.graph_canvas.update()
+        self.update_info()
+        QMessageBox.information(self, "Успех", "Матрица заполнена!")
+
+    def fill_fileTo_matrix(self):
+        self.graph_logic.matrixToFile()
+        QMessageBox.information(self, "Успех", "Матрица записана ")
+
     def update_vertex_spinners(self):
         """Обновляет спиннеры выбора вершин"""
         count = self.graph_logic.vertex_count
